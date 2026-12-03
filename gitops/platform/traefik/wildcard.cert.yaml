@@ -12,4 +12,9 @@ spec:
     group: cert-manager.io
     kind: ClusterIssuer
     name: letsencrypt-prod
+  # RSA 4096 is the largest key Let's Encrypt signs. A new key is made at every issuance.
+  privateKey:
+    algorithm: RSA
+    size: 4096
+    rotationPolicy: Always
   secretName: wildcard-tls

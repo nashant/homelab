@@ -27,6 +27,9 @@ spec:
       host: longhorn.nashes.uk
       annotations:
         cert-manager.io/cluster-issuer: letsencrypt-prod
+        cert-manager.io/private-key-algorithm: RSA
+        cert-manager.io/private-key-size: "4096"
+        cert-manager.io/private-key-rotation-policy: Always
         traefik.ingress.kubernetes.io/router.middlewares: oauth2-proxy-oauth2-proxy@kubernetescrd
         external-dns.alpha.kubernetes.io/target: home.nashes.uk
       tls: true
