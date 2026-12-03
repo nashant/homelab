@@ -8,4 +8,5 @@ resources:
 - wildcard.cert.yaml
 - private.hr.yaml
 - public.hr.yaml
+- public-default.tlsoption.yaml
 - networkpolicy.yaml
