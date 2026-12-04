@@ -36,7 +36,7 @@ spec:
               repository: ghcr.io/unihosted/unifi-os-server-docker
               # 5.1.42 as rebuilt on 2026-10-26 with Node.js 24.22.1 (Node2Shell, CVE-2026-111497).
               # It still bundles Network 10.5.67; see the fwupdate-marker init container.
-              tag: 5.1.42@sha256:0f1fc1b92d6159089569d5fc053868c9906f140b59c6d7e4a5a1470fe9d810a7
+              tag: 5.1.42@sha256:86c42e67e6210c3bcd08edce3f9d4baf6641a3879a6575825942bc06457d4880
             securityContext:
               # systemd needs SYS_ADMIN to manage cgroups; NET_RAW/NET_ADMIN mirror
               # the upstream compose cap_add.
