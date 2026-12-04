@@ -1,0 +1,11 @@
+# HSTS for every router on public-traefik's websecure entry point
+# (ports.websecure.http.middlewares in public.hr.yaml). One year: SSL Labs wants at least six
+# months for an A+. No includeSubDomains or preload, so each host only commits itself.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: hsts
+  namespace: traefik
+spec:
+  headers:
+    stsSeconds: 31536000

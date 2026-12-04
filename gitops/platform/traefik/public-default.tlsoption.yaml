@@ -1,10 +1,11 @@
-# Default TLS options for public-traefik only: TLS 1.3 with hybrid post-quantum key exchange and
-# nothing else. A TLSOption named "default" applies to every router that names no TLSOption. Both
-# instances read TLSOptions in all namespaces, so this one lives outside traefik and private-traefik
-# takes its defaults from traefik only (providers.kubernetesCRD.defaultTLSResourcesNamespace in
-# private.hr.yaml).
+# Default TLS options for public-traefik only: TLS 1.2 and 1.3, with hybrid post-quantum key
+# exchange preferred. A TLSOption named "default" applies to every router that names no TLSOption.
+# Both instances read TLSOptions in all namespaces, so this one lives outside traefik and
+# private-traefik takes its defaults from traefik only
+# (providers.kubernetesCRD.defaultTLSResourcesNamespace in private.hr.yaml).
 #
-# Clients that cannot offer one of these groups, or that only speak TLS 1.2, fail the handshake.
+# X25519 is the one classical group. TLS 1.2 cannot use the hybrid groups, and the Qualys SSL Labs
+# scanner fails its assessment when no classical group is accepted.
 # The certificate is still RSA or ECDSA: no public CA issues a post-quantum one.
 apiVersion: v1
 kind: Namespace
@@ -17,9 +18,18 @@ metadata:
   name: default
   namespace: traefik-public
 spec:
-  minVersion: VersionTLS13
+  minVersion: VersionTLS12
+  # These apply to TLS 1.2 only: Go fixes the TLS 1.3 suites. AEAD with forward secrecy, no CBC.
+  cipherSuites:
+  - TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384
+  - TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384
+  - TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256
+  - TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256
+  - TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256
+  - TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
   # The names come from CurveIDs in Traefik's pkg/tls/certificate.go. Go ignores the order.
   curvePreferences:
   - X25519MLKEM768
   - SecP256r1MLKEM768
   - SecP384r1MLKEM1024
+  - X25519

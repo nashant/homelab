@@ -9,4 +9,5 @@ resources:
 - private.hr.yaml
 - public.hr.yaml
 - public-default.tlsoption.yaml
+- public-hsts.middleware.yaml
 - networkpolicy.yaml
