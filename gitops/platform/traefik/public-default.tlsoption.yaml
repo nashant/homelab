@@ -4,8 +4,9 @@
 # private-traefik takes its defaults from traefik only
 # (providers.kubernetesCRD.defaultTLSResourcesNamespace in private.hr.yaml).
 #
-# X25519 is the one classical group. TLS 1.2 cannot use the hybrid groups, and the Qualys SSL Labs
-# scanner fails its assessment when no classical group is accepted.
+# X25519, P-256 and P-384 are the classical groups. TLS 1.2 cannot use the hybrid groups, and many
+# TLS 1.2 clients offer only the NIST curves. The Qualys SSL Labs scanner fails its assessment when
+# no classical group is accepted.
 # The certificate is still RSA or ECDSA: no public CA issues a post-quantum one.
 apiVersion: v1
 kind: Namespace
@@ -33,3 +34,5 @@ spec:
   - SecP256r1MLKEM768
   - SecP384r1MLKEM1024
   - X25519
+  - CurveP256
+  - CurveP384
