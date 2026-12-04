@@ -126,6 +126,12 @@ spec:
               scheme: https
               permanent: true
 
+      websecure:
+        http:
+          # Runs before every router on this entry point (public-hsts.middleware.yaml)
+          middlewares:
+          - traefik-hsts@kubernetescrd
+
     providers:
       kubernetesCRD:
         allowExternalNameServices: true
