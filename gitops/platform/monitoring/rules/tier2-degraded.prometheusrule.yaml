@@ -97,6 +97,20 @@ spec:
         summary: PVC {{ $labels.namespace }}/{{ $labels.persistentvolumeclaim }} <10% free
         description: Resize the PVC or free space.
 
+    # A lost iSCSI session leaves a Longhorn volume's filesystem dead while Longhorn
+    # and kubelet both report it healthy (2026-12-03, Predbat down for 3 days).
+    # Alloy counts the kernel lines; the series lasts 24h after the last line.
+    - alert: NodeStorageFailureInKernelLog
+      expr: sum by (node_name) (loki_process_custom_node_kernel_storage_failure_lines_total) > 0
+      labels:
+        severity: warning
+      annotations:
+        summary: Kernel on {{ $labels.node_name }} reported a dead filesystem or lost iSCSI session
+        description: >-
+          {{ $value }} line(s) in the last 24h. In Loki, {job="node/kernel"} names the sdX device.
+          A pod on that volume gets I/O errors. Scale its workload to 0 until the Longhorn
+          volume is detached, then scale it back. Deleting the pod is not enough.
+
     # PVCNearFull only sees thin-provisioned PVCs; it cannot see the underlying
     # physical disk filling. These two watch the host filesystems whose exhaustion
     # takes the cluster down (the 2026-07-08 bulk-disk incident was invisible here).

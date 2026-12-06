@@ -22,6 +22,12 @@ spec:
     # Replaces promtail.hr.yaml (Promtail is EOL). Same stream labels, same
     # Loki endpoint. Pipeline = `alloy convert --source-format=promtail` output for
     # the rendered promtail 6.16.6 config, with component labels shortened.
+    global:
+      # /var/log/kern.log is syslog:adm 0640, and the container drops DAC_OVERRIDE,
+      # so root cannot read it without the adm group (gid 4 on Ubuntu).
+      podSecurityContext:
+        supplementalGroups: [4]
+
     crds:
       create: false              # PodLogs/etc CRDs are not used (file tailing only)
 
@@ -166,6 +172,41 @@ spec:
             forward_to = [loki.write.loki.receiver]
 
             stage.cri { }
+          }
+
+          // Node kernel log. kubelet and Longhorn both report a volume as healthy
+          // while its filesystem is dead, so the kernel log is the only signal.
+          local.file_match "kernel" {
+            path_targets = [{
+              __path__  = "/var/log/kern.log",
+              job       = "node/kernel",
+              node_name = coalesce(sys.env("HOSTNAME"), constants.hostname),
+            }]
+          }
+
+          loki.source.file "kernel" {
+            targets    = local.file_match.kernel.targets
+            forward_to = [loki.process.kernel.receiver]
+          }
+
+          loki.process "kernel" {
+            forward_to = [loki.write.loki.receiver]
+
+            // Counted for the NodeStorageFailureInKernelLog alert. The series is
+            // kept for 24h after the last line so the alert outlives the event.
+            stage.match {
+              selector = "{job=\"node/kernel\"} |~ \"Aborting journal on device|session recovery timed out|rejecting I/O to offline device|EXT4-fs error\""
+
+              stage.metrics {
+                metric.counter {
+                  name              = "node_kernel_storage_failure_lines_total"
+                  description       = "Kernel log lines that report a dead filesystem or a lost iSCSI session"
+                  match_all         = true
+                  action            = "inc"
+                  max_idle_duration = "24h"
+                }
+              }
+            }
           }
 
           loki.write "loki" {
