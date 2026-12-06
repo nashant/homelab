@@ -1,0 +1,16 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: automation
+resources:
+- ./helmrelease.yaml
+components:
+- ../../../components/app-template-defaults
+
+# Second Predbat instance: the battery plus heat pump what-if. Same pattern as ../predbat.
+# The HA token comes from the Secret that ../predbat/predbat-es.yaml renders.
+configMapGenerator:
+- name: predbat-hp-apps
+  files:
+  - apps.yaml
+configurations:
+- nameref.yaml

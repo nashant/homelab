@@ -13,6 +13,7 @@ resources:
 - mqtt
 - musicassistant
 - predbat
+- predbat-hp
 - radbalance
 - unifi
 - zb2mqtt
