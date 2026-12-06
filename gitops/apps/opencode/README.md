@@ -29,8 +29,8 @@ the quarantine boundary:
 2. **Image** — build & push:
    ```
    cd clusters/prod/apps/opencode/image
-   docker build -t registry.nashes.uk/opencode:2.1.2-7 .
-   docker push registry.nashes.uk/opencode:2.1.2-7
+   docker build -t registry.nashes.uk/opencode:2.4.5-1 .
+   docker push registry.nashes.uk/opencode:2.4.5-1
    ```
 3. **Credentials** — SSM SecureStrings under `/k8s/opencode/`, synced by
    `opencode-es.yaml` into Secret `opencode` and mounted as files under

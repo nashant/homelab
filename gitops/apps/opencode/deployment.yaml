@@ -32,7 +32,7 @@ spec:
           type: RuntimeDefault
       initContainers:
       - name: first-boot
-        image: registry.nashes.uk/opencode:2.1.2-7
+        image: registry.nashes.uk/opencode:2.4.5-1
         command: ["/bin/sh", "-c"]
         args:
         - |
@@ -95,7 +95,7 @@ spec:
       # The one opencode server for web, phone and herdr panes (README "One server").
       # Service mode reads hostname/port/password only from its config file, so pin them.
       - name: web
-        image: registry.nashes.uk/opencode:2.1.2-7
+        image: registry.nashes.uk/opencode:2.4.5-1
         command: ["/bin/sh", "-c"]
         args:
         - |
@@ -154,7 +154,7 @@ spec:
       # herdr controller: unprivileged sshd for `herdr --remote`
       # (image/herdr-controller), reached via tcproute.yaml.
       - name: herdr
-        image: registry.nashes.uk/opencode:2.1.2-7
+        image: registry.nashes.uk/opencode:2.4.5-1
         ports:
         - name: ssh
           containerPort: 2222
