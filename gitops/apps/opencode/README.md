@@ -29,8 +29,8 @@ the quarantine boundary:
 2. **Image** — build & push:
    ```
    cd clusters/prod/apps/opencode/image
-   docker build -t registry.nashes.uk/opencode:2.1.2-7 .
-   docker push registry.nashes.uk/opencode:2.1.2-7
+   docker build -t registry.nashes.uk/opencode:2.4.5-1 .
+   docker push registry.nashes.uk/opencode:2.4.5-1
    ```
 3. **Credentials** — SSM SecureStrings under `/k8s/opencode/`, synced by
    `opencode-es.yaml` into Secret `opencode` and mounted as files under
@@ -129,6 +129,18 @@ Check: `opencode service status` in either container must print
 `http://0.0.0.0:8080`, not `stopped`. `ps -o pid,ppid,args` must show one
 `opencode serve --service`. Its parent must be the `web` loop
 (`/bin/sh -c set -eu ...`).
+
+## Logs
+
+opencode writes its server log to
+`~/.local/share/opencode/log/opencode.log` on the PVC, not to stdout.
+`kubectl logs -c web` shows only the plugin's output. The `logs` container
+copies the file to its stdout, so Alloy ships it to Loki:
+
+```
+kubectl -n opencode logs deploy/opencode -c logs -f
+{namespace="opencode", container="logs"} |= "level=ERROR"
+```
 
 ## Honest capability & residual-risk notes
 

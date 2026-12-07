@@ -32,7 +32,7 @@ spec:
           type: RuntimeDefault
       initContainers:
       - name: first-boot
-        image: registry.nashes.uk/opencode:2.1.2-7
+        image: registry.nashes.uk/opencode:2.4.5-1
         command: ["/bin/sh", "-c"]
         args:
         - |
@@ -95,7 +95,7 @@ spec:
       # The one opencode server for web, phone and herdr panes (README "One server").
       # Service mode reads hostname/port/password only from its config file, so pin them.
       - name: web
-        image: registry.nashes.uk/opencode:2.1.2-7
+        image: registry.nashes.uk/opencode:2.4.5-1
         command: ["/bin/sh", "-c"]
         args:
         - |
@@ -154,7 +154,7 @@ spec:
       # herdr controller: unprivileged sshd for `herdr --remote`
       # (image/herdr-controller), reached via tcproute.yaml.
       - name: herdr
-        image: registry.nashes.uk/opencode:2.1.2-7
+        image: registry.nashes.uk/opencode:2.4.5-1
         ports:
         - name: ssh
           containerPort: 2222
@@ -191,6 +191,22 @@ spec:
           tcpSocket: {port: 2222}
           periodSeconds: 30
           failureThreshold: 5
+      # opencode writes its server log to a file on the PVC, not to stdout
+      # (`--print-logs` needs `--standalone`). Copy it to this container's
+      # stdout so that Alloy ships it to Loki. `-n 0` skips the lines that
+      # are already in the file, so a restart does not send them again.
+      - name: logs
+        image: registry.nashes.uk/opencode:2.4.5-1
+        command: ["tail", "-n", "0", "-F", "/home/opencode/.local/share/opencode/log/opencode.log"]
+        securityContext:
+          <<: *secctx
+        volumeMounts:
+        - name: home
+          mountPath: /home/opencode
+          readOnly: true
+        resources:
+          requests: {cpu: 10m, memory: 16Mi}
+          limits: {cpu: 100m, memory: 64Mi}
       volumes:
       - name: home
         persistentVolumeClaim: {claimName: opencode-home}
