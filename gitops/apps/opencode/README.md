@@ -130,6 +130,18 @@ Check: `opencode service status` in either container must print
 `opencode serve --service`. Its parent must be the `web` loop
 (`/bin/sh -c set -eu ...`).
 
+## Logs
+
+opencode writes its server log to
+`~/.local/share/opencode/log/opencode.log` on the PVC, not to stdout.
+`kubectl logs -c web` shows only the plugin's output. The `logs` container
+copies the file to its stdout, so Alloy ships it to Loki:
+
+```
+kubectl -n opencode logs deploy/opencode -c logs -f
+{namespace="opencode", container="logs"} |= "level=ERROR"
+```
+
 ## Honest capability & residual-risk notes
 
 - The agent CAN create/patch/delete workloads, PVCs, ConfigMaps, Services and
