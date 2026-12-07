@@ -86,12 +86,12 @@ pred_bat:
     entity_id: select.shadow_battery_hp_battery_mode
     option: "Pause battery"
 
-  # Battery/inverter figures mirror the battery_sim entry, which models the real kit:
-  # 2x Fogstar 16.1 kWh stack (32.2 kWh, 150 A/module) on a Solis S6-EH1P10K-L-PLUS
+  # Battery/inverter figures mirror the battery_sim entry "Shadow Battery HP": the real kit
+  # plus one module, 3x Fogstar 16.1 kWh (48.3 kWh, 150 A/module), on a Solis S6-EH1P10K-L-PLUS
   # (10 kW / 210 A battery limit — the binding one). Efficiencies from the Solis datasheet:
   # AC->battery 93.9%, battery->AC 93.8% (no separate cell loss; Fogstar publishes none).
   soc_max:
-    - 32.2
+    - 48.3
   battery_rate_max:
     - 10000
   inverter_limit:
