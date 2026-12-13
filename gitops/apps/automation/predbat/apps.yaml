@@ -85,20 +85,21 @@ pred_bat:
     option: "Pause battery"
 
   # Battery/inverter figures mirror the battery_sim entry, which models the real kit:
-  # 2x Fogstar 16.1 kWh stack (32.2 kWh, 150 A/module) on a Solis S6-EH1P10K-L-PLUS
-  # (10 kW / 210 A battery limit — the binding one). Efficiencies from the Solis datasheet:
-  # AC->battery 93.9%, battery->AC 93.8% (no separate cell loss; Fogstar publishes none).
+  # Fogstar 48V stackable battery, 2x 16.1 kWh modules (32.2 kWh; stack 300 A, 150 A BMS per
+  # module), on a LuxPower GEN PRO-LB-EU 12K (12 kW / 270 A battery limit — the binding one).
+  # Efficiency: the LuxPower "Max. charge / discharge efficiency" 95.0%, used both ways. It is a
+  # peak figure, so the model is slightly optimistic. Fogstar publishes no cell loss.
   soc_max:
     - 32.2
   battery_rate_max:
-    - 10000
+    - 12000
   inverter_limit:
-    - 10000
+    - 12000
   # Grid export cap. Measured Ze 0.23 ohm and a ~247 V supply give ~6.6 kW before the 253 V
   # statutory ceiling (253*(253-V)/Ze); 5 kW keeps inside it up to ~248.5 V. battery_sim has
   # only one discharge cap (load + export), so HA automation.shadow_battery_limit_export_to_5_kw
-  # holds number.shadow_battery_discharge_limit at min(10, load + 5) kW while force-discharging
-  # and at 10 kW otherwise; sensor.shadow_battery_export_power is also clamped to 5 kW.
+  # holds number.shadow_battery_discharge_limit at min(12, load + 5) kW while force-discharging
+  # and at 12 kW otherwise; sensor.shadow_battery_export_power is also clamped to 5 kW.
   inverter_limit_export:
     - 5000
   battery_min_soc: 10             # floor for plan targets; matches number.shadow_battery_minimum_soc
@@ -142,8 +143,8 @@ pred_bat:
   # afterwards change them in HA / the Predbat web UI.
   mode: "Control charge & discharge"
   set_read_only: False
-  battery_loss: 0.06            # battery_sim charge_efficiency 0.939 (HA input_number step is 0.01)
-  battery_loss_discharge: 0.06  # battery_sim discharge_efficiency 0.938
+  battery_loss: 0.05            # battery_sim charge_efficiency 0.95
+  battery_loss_discharge: 0.05  # battery_sim discharge_efficiency 0.95
   inverter_loss: 0.0            # battery_sim applies no separate inverter loss
   inverter_hybrid: False
   expert_mode: True
