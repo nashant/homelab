@@ -19,7 +19,7 @@ spec:
           app:
             image:
               repository: nipar44/predbat_addon
-              tag: v9.6.4@sha256:f452dfe746497219c5753cf095ac6d1f00529207a196199c3057b8bd478c3338
+              tag: v10.0.3@sha256:681fb56ec44417593a8cbbd3f268321bd3e54cf2cd11918ddb81ce1fd00b409e
             env:
               TZ: Europe/London
               PREDBAT_SECRETS_FILE: /secrets/secrets.yaml
