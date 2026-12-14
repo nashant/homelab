@@ -102,7 +102,7 @@ pred_bat:
   # and at 12 kW otherwise; sensor.shadow_battery_export_power is also clamped to 5 kW.
   inverter_limit_export:
     - 5000
-  battery_min_soc: 10             # floor for plan targets; matches number.shadow_battery_minimum_soc
+  battery_min_soc: 10             # hard floor (max 91% DoD, never below), also the power-cut cut-off
   battery_scaling:
     - 1.0
 
@@ -148,8 +148,11 @@ pred_bat:
   inverter_loss: 0.0            # battery_sim applies no separate inverter loss
   inverter_hybrid: False
   expert_mode: True
-  set_reserve_min: 10
+  # On-grid reserve: Predbat plans down to it and number.shadow_battery_minimum_soc holds it.
+  # The band down to battery_min_soc is kept for power cuts:
+  # ~2 h of house load (0.85 kWh/h) just before 00:30.
+  set_reserve_min: 16
   # Virtual cost per kWh charged AND discharged. Wear from the real pack (~£5000 / 8000 cycles
-  # at 91% DoD) is ~1.1p each way; 5p is a deliberate choice above that to keep cycling and
-  # marginal export down, not a degradation estimate.
-  metric_battery_cycle: 5
+  # at 91% DoD) is ~1.1p each way. 2p is a small margin above that, at the top of the 0-2p range
+  # that the Predbat docs recommend. It lets off-peak export at 15-18p go ahead.
+  metric_battery_cycle: 2
