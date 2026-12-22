@@ -1,0 +1,80 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: appsec
+  labels:
+    app: appsec
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: appsec
+  template:
+    metadata:
+      labels:
+        app: appsec
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: crowdsec
+        image: crowdsecurity/crowdsec:v1.8.3@sha256:37c8e8120838a18e1e27e1cd175764018143121972f3934ae801129fcc3c3c42
+        env:
+        # Agent only: the local API is the one on OPNsense
+        - name: DISABLE_LOCAL_API
+          value: "true"
+        - name: LOCAL_API_URL
+          value: http://172.16.0.1:8080
+        - name: AGENT_USERNAME
+          value: k3s-appsec
+        - name: AGENT_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: agent
+              key: password
+        - name: COLLECTIONS
+          value: crowdsecurity/appsec-virtual-patching crowdsecurity/appsec-generic-rules
+        ports:
+        - name: appsec
+          containerPort: 7422
+        # The entrypoint copies root-only files from the image into /etc/crowdsec, so it needs uid 0
+        securityContext:
+          runAsUser: 0
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: [ALL]
+        volumeMounts:
+        - name: config
+          mountPath: /etc/crowdsec
+        - name: acquis
+          mountPath: /etc/crowdsec/acquis.d/appsec.yaml
+          subPath: appsec.yaml
+          readOnly: true
+        - name: data
+          mountPath: /var/lib/crowdsec/data
+        - name: tmp
+          mountPath: /tmp
+        resources:
+          requests: {cpu: 50m, memory: 192Mi}
+          limits: {memory: 512Mi}
+        # The rules download from the CrowdSec hub at every start
+        startupProbe:
+          tcpSocket: {port: appsec}
+          periodSeconds: 5
+          failureThreshold: 36
+        readinessProbe:
+          tcpSocket: {port: appsec}
+          periodSeconds: 10
+        livenessProbe:
+          tcpSocket: {port: appsec}
+          periodSeconds: 30
+      volumes:
+      - name: acquis
+        configMap: {name: appsec-acquis}
+      - {name: config, emptyDir: {}}
+      - {name: data, emptyDir: {}}
+      - {name: tmp, emptyDir: {}}

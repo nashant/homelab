@@ -7,6 +7,7 @@ resources:
 - cnpg
 - cognito
 - crossplane
+- crowdsec
 - eso
 - external-dns
 - flux

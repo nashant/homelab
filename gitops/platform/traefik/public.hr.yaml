@@ -33,6 +33,27 @@ spec:
       podAnnotations:
         # Source range other apps trust as "the ingress" (platform/cilium/ingress.ippool.yaml)
         ipam.cilium.io/ip-pool: ingress
+      additionalVolumes:
+      # Plugin source as an image volume, so a restart does not download it from the plugin catalog
+      - name: crowdsec-bouncer-plugin
+        image:
+          reference: ghcr.io/maxlerebourg/crowdsec-bouncer-traefik-plugin:v1.8.5@sha256:92332dd115a25ee0632132a160ecb8d17a73510f6ad4d3b5dd4ae48be464fb15
+      - name: crowdsec-bouncer-key
+        secret:
+          secretName: crowdsec-bouncer
+    additionalVolumeMounts:
+    - name: crowdsec-bouncer-key
+      mountPath: /etc/traefik/crowdsec
+      readOnly: true
+    experimental:
+      # Exit instead of serving without the plugin, so a bad rollout leaves the old pod in place
+      abortOnPluginFailure: true
+      localPlugins:
+        crowdsec-bouncer:
+          moduleName: github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin
+          mountPath: /plugins-local/src/github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin
+          type: localPath
+          volumeName: crowdsec-bouncer-plugin
     api:
       dashboard: true
       insecure: false

@@ -1,0 +1,33 @@
+# Ingress: public-traefik only. Egress: the CrowdSec API on OPNsense, and the internet on 443 for
+# the CrowdSec hub. DNS to CoreDNS comes from the cluster-wide default
+# (platform/cilium/default-deny.ccnp.yaml).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: appsec
+spec:
+  podSelector:
+    matchLabels:
+      app: appsec
+  policyTypes: [Ingress, Egress]
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: traefik
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/name: traefik
+    ports:
+    - {protocol: TCP, port: 7422}
+  egress:
+  - to:
+    - ipBlock: {cidr: 172.16.0.1/32}
+    ports:
+    - {protocol: TCP, port: 8080}
+  - to:
+    - ipBlock:
+        cidr: 0.0.0.0/0
+        except: [10.0.0.0/8, 100.64.0.0/10, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16]
+    ports:
+    - {protocol: TCP, port: 443}

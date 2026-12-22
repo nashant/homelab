@@ -4,6 +4,11 @@ metadata:
   name: homeassistant
   namespace: automation
 spec:
+  # The public ingress uses a Traefik plugin middleware, and its route fails until public-traefik
+  # runs with the plugin
+  dependsOn:
+  - name: public
+    namespace: traefik
   values:
     defaultPodOptions:
       priorityClassName: apps-critical
@@ -67,6 +72,7 @@ spec:
         className: public-traefik
         annotations:
           external-dns.alpha.kubernetes.io/target: home.nashes.uk
+          traefik.ingress.kubernetes.io/router.middlewares: traefik-crowdsec-appsec@kubernetescrd
         hosts:
         - host: &host homeassistant.nashes.uk
           paths:
