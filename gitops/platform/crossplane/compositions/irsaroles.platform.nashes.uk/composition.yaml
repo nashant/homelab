@@ -39,7 +39,7 @@ spec:
           {{- /* Deny every call that doesn't come from the home WAN IP. Calls an AWS service makes on
           the role's behalf (forward access sessions, e.g. SSM decrypting a SecureString through KMS)
           carry the service's IP, so aws:ViaAWSService=false lets those through. */}}
-          {{- $allowedSourceIps := list "217.155.239.124/32" }}
+          {{- $allowedSourceIps := list "51.241.192.190/32" }}
           {{- $ipCondition := dict "NotIpAddress" (dict "aws:SourceIp" $allowedSourceIps) "Bool" (dict "aws:ViaAWSService" "false") }}
           {{- $denyStatement := dict "Sid" "DenyOutsideSourceIp" "Effect" "Deny" "Action" "*" "Resource" "*" "Condition" $ipCondition }}
           {{- $denyPolicy := dict "Version" "2012-10-17" "Statement" (list $denyStatement) }}
