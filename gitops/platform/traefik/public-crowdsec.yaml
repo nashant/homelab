@@ -1,0 +1,39 @@
+# CrowdSec AppSec for routes on public-traefik (platform/crowdsec/README.md). Add it to a route with
+# traefik-crowdsec-appsec@kubernetescrd.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: crowdsec-appsec
+  namespace: traefik
+spec:
+  plugin:
+    crowdsec-bouncer:
+      enabled: true
+      # WAF only: the firewall bouncer on OPNsense already drops banned IPs
+      crowdsecMode: appsec
+      crowdsecLapiKeyFile: /etc/traefik/crowdsec/bouncer-key
+      crowdsecAppsecEnabled: true
+      crowdsecAppsecHost: appsec.crowdsec.svc.cluster.local:7422
+      # Fail open: a broken WAF must not take the site down
+      crowdsecAppsecFailureBlock: false
+      crowdsecAppsecUnreachableBlock: false
+      crowdsecAppsecTimeoutMilliseconds: 1000
+---
+# API key of the CrowdSec bouncer k3s-traefik on OPNsense, from SSM.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: crowdsec-bouncer
+  namespace: traefik
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    name: aws-ssm
+    kind: ClusterSecretStore
+  target:
+    name: crowdsec-bouncer
+    creationPolicy: Owner
+  data:
+  - secretKey: bouncer-key
+    remoteRef:
+      key: /k8s/crowdsec/bouncer-key

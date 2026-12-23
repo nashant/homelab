@@ -1,0 +1,17 @@
+# Password of the CrowdSec machine k3s-appsec on OPNsense (README.md), from SSM.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: agent
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    name: aws-ssm
+    kind: ClusterSecretStore
+  target:
+    name: agent
+    creationPolicy: Owner
+  data:
+  - secretKey: password
+    remoteRef:
+      key: /k8s/crowdsec/agent-password

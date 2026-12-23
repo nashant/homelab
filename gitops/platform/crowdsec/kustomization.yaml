@@ -1,0 +1,15 @@
+# CrowdSec AppSec (WAF) for public-traefik. Decisions live in the CrowdSec on OPNsense, whose
+# firewall bouncer enforces the bans. One-time setup on the firewall: README.md.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: crowdsec
+resources:
+- namespace.yaml
+- agent-es.yaml
+- deployment.yaml
+- service.yaml
+- networkpolicy.yaml
+configMapGenerator:
+- name: appsec-acquis
+  files:
+  - appsec.yaml

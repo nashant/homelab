@@ -8,6 +8,9 @@
 # TLS 1.2 clients offer only the NIST curves. The Qualys SSL Labs scanner fails its assessment when
 # no classical group is accepted.
 # The certificate is still RSA or ECDSA: no public CA issues a post-quantum one.
+#
+# sniStrict refuses the handshake when the client sends no SNI or a name no certificate covers, so
+# a scan of the bare IP does not get the wildcard certificate and the domain names in it.
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -20,6 +23,7 @@ metadata:
   namespace: traefik-public
 spec:
   minVersion: VersionTLS12
+  sniStrict: true
   # These apply to TLS 1.2 only: Go fixes the TLS 1.3 suites. AEAD with forward secrecy, no CBC.
   cipherSuites:
   - TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384

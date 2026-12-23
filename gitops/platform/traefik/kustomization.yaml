@@ -10,4 +10,5 @@ resources:
 - public.hr.yaml
 - public-default.tlsoption.yaml
 - public-hsts.middleware.yaml
+- public-crowdsec.yaml
 - networkpolicy.yaml
