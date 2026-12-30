@@ -1,0 +1,20 @@
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: pascal
+  namespace: pascal
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    name: aws-ssm
+    kind: ClusterSecretStore
+  target:
+    name: pascal
+    creationPolicy: Owner
+  data:
+  - secretKey: admin-password     # the editor's login page
+    remoteRef:
+      key: /k8s/pascal/admin-password
+  - secretKey: mcp-token          # bearer token for https://pascal.nashes.uk/mcp
+    remoteRef:
+      key: /k8s/pascal/mcp-token
