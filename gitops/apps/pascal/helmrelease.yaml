@@ -1,0 +1,162 @@
+# Pascal 3D editor (https://github.com/pascalorg/editor) and its MCP server; see README.md.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: pascal
+  namespace: pascal
+spec:
+  values:
+    defaultPodOptions:
+      priorityClassName: apps-high
+      # Service links would inject PASCAL_PORT and friends (the Service is named pascal) next to
+      # the app's own PASCAL_* settings.
+      enableServiceLinks: false
+      securityContext:
+        # `node` in both images
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+    controllers:
+      main:
+        strategy: Recreate
+        containers:
+          app:
+            image:
+              repository: ghcr.io/pascalorg/pascal-editor
+              # Upgrade together with the mcp image: they share the database schema.
+              tag: 1.0.6@sha256:4c2dc361a4fed9bbcfdec3db861b140f157509b39268414f78aff1f5b73facec
+            env:
+              TZ: Europe/London
+              PASCAL_PUBLIC_URL: &url https://pascal.nashes.uk
+              # Do not set PASCAL_AUTH: `proxy` turns the login off.
+              PASCAL_ADMIN_PASSWORD:
+                valueFrom:
+                  secretKeyRef:
+                    name: pascal
+                    key: admin-password
+            probes:
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: &health
+                    path: /api/health
+                    port: 3000
+                  periodSeconds: 5
+                  failureThreshold: 24
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: *health
+            securityContext: &restricted
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: [ALL]
+            resources:
+              requests:
+                cpu: 100m
+                memory: 256Mi
+              limits:
+                cpu: "2"
+                memory: 1Gi
+          mcp:
+            image:
+              repository: registry.nashes.uk/pascal-mcp
+              tag: 1.0.6-1@sha256:1979af9914930bd28589a966be6ebc83878581e09c9dea7d61bb16f34d6f3f78
+            env:
+              TZ: Europe/London
+              NODE_ENV: production
+              PASCAL_DATA_DIR: /data
+              PASCAL_EDITOR_ORIGIN: *url
+              # Lets agents build scripted objects. Not a sandbox: a token holder can run code in
+              # this container, which has no egress and no service account token.
+              PASCAL_SERVER_SCRIPT_COMPILE: "1"
+              PASCAL_MCP_HTTP_TOKEN:
+                valueFrom:
+                  secretKeyRef:
+                    name: pascal
+                    key: mcp-token
+            probes:
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  # /health also needs the token
+                  tcpSocket:
+                    port: 8080
+            securityContext: *restricted
+            resources:
+              requests:
+                cpu: 50m
+                memory: 192Mi
+              limits:
+                cpu: "2"
+                memory: 1Gi
+    service:
+      app:
+        controller: main
+        ports:
+          http:
+            port: 3000
+          mcp:
+            port: 8080
+    ingress:
+      private:
+        className: private-traefik
+        forceRename: pascal-private
+        hosts:
+        - host: &host pascal.nashes.uk
+          paths:
+          - path: /
+            pathType: ImplementationSpecific
+            service:
+              identifier: app
+              port: http
+          - path: /mcp
+            pathType: Prefix
+            service:
+              identifier: app
+              port: mcp
+        tls:
+        - hosts: [*host]
+    persistence:
+      data:
+        forceRename: pascal-data
+        retain: true
+        storageClass: longhorn
+        accessMode: ReadWriteOnce
+        size: 5Gi
+        globalMounts:
+        - path: /data
+      tmp:
+        type: emptyDir
+        advancedMounts:
+          main:
+            app:
+            - path: /tmp
+              subPath: app
+            # Next's image cache
+            - path: /app/apps/editor/.next/cache
+              subPath: next-cache
+            mcp:
+            - path: /tmp
+              subPath: mcp
+    # No egress: scene assets are fetched by the browser, not by the server.
+    networkpolicies:
+      main:
+        controller: main
+        policyTypes: [Ingress, Egress]
+        rules:
+          ingress:
+          - from:
+            - namespaceSelector:
+                matchLabels:
+                  kubernetes.io/metadata.name: traefik
+              podSelector:
+                matchLabels:
+                  app.kubernetes.io/instance: private-traefik
+            ports:
+            - {protocol: TCP, port: 3000}
+            - {protocol: TCP, port: 8080}

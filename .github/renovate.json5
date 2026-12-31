@@ -57,6 +57,12 @@
       enabled: false,
     },
 
+    {
+      description: "Pascal's editor shares a database with the hand-built pascal-mcp image; upgrade both together",
+      matchPackageNames: ["ghcr.io/pascalorg/pascal-editor"],
+      dependencyDashboardApproval: true,
+    },
+
     // Tag shapes that the default docker versioning cannot order.
     {
       description: "linuxserver tags: <version>-ls<build>, optional nightly- prefix",
