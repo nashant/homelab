@@ -13,6 +13,11 @@ One pod, one replica, two containers on one Longhorn volume:
 Both must run the same Pascal version. To upgrade, change both images together, and take a Longhorn
 snapshot first.
 
+The `door-panels` init container patches two of the editor's browser files so negative panel depths
+draw inset doors (`door-panels.js`). The file names and code are specific to 1.0.6: after an upgrade
+it fails and the pod does not start until the patch and its mounts are updated or removed. Browsers
+cache those files for a year, so clear the site's cached files after changing the patch.
+
 ## First deployment
 
 1. Image:
