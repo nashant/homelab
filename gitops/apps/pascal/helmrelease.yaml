@@ -19,12 +19,21 @@ spec:
     controllers:
       main:
         strategy: Recreate
-        containers:
-          app:
-            image:
+        initContainers:
+          door-panels:
+            image: &editor
               repository: ghcr.io/pascalorg/pascal-editor
               # Upgrade together with the mcp image: they share the database schema.
               tag: 1.0.6@sha256:4c2dc361a4fed9bbcfdec3db861b140f157509b39268414f78aff1f5b73facec
+            command: [node, /patch/door-panels.js]
+            securityContext: &restricted
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: [ALL]
+        containers:
+          app:
+            image: *editor
             env:
               TZ: Europe/London
               PASCAL_PUBLIC_URL: &url https://pascal.nashes.uk
@@ -51,11 +60,7 @@ spec:
                 custom: true
                 spec:
                   httpGet: *health
-            securityContext: &restricted
-              allowPrivilegeEscalation: false
-              readOnlyRootFilesystem: true
-              capabilities:
-                drop: [ALL]
+            securityContext: *restricted
             resources:
               requests:
                 cpu: 100m
@@ -145,6 +150,27 @@ spec:
             mcp:
             - path: /tmp
               subPath: mcp
+      patch:
+        type: configMap
+        # replaced with the generated pascal-door-panels-<hash> name (see nameref.yaml)
+        name: pascal-door-panels
+        advancedMounts:
+          main:
+            door-panels:
+            - path: /patch
+      patched:
+        type: emptyDir
+        advancedMounts:
+          main:
+            door-panels:
+            - path: /patched
+            app:
+            - path: /app/apps/editor/.next/static/chunks/3qnn2y9r7sv-s.js
+              subPath: 3qnn2y9r7sv-s.js
+              readOnly: true
+            - path: /app/apps/editor/.next/static/chunks/0t-rwijwlii3_.js
+              subPath: 0t-rwijwlii3_.js
+              readOnly: true
     # No egress: scene assets are fetched by the browser, not by the server.
     networkpolicies:
       main:
