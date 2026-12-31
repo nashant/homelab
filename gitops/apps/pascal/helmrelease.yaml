@@ -28,6 +28,8 @@ spec:
             env:
               TZ: Europe/London
               PASCAL_PUBLIC_URL: &url https://pascal.nashes.uk
+              # Behind Traefik the app does not see its own https origin, and refuses textures and saves.
+              PASCAL_SCENE_API_ORIGINS: *url
               # Do not set PASCAL_AUTH: `proxy` turns the login off.
               PASCAL_ADMIN_PASSWORD:
                 valueFrom:
