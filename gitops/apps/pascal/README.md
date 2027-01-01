@@ -13,10 +13,16 @@ One pod, one replica, two containers on one Longhorn volume:
 Both must run the same Pascal version. To upgrade, change both images together, and take a Longhorn
 snapshot first.
 
-The `door-panels` init container patches two of the editor's browser files so negative panel depths
-draw inset doors (`door-panels.js`). The file names and code are specific to 1.0.6: after an upgrade
-it fails and the pod does not start until the patch and its mounts are updated or removed. Browsers
-cache those files for a year, so clear the site's cached files after changing the patch.
+The `patch` init container changes two things in the editor's browser files, and the results are
+mounted over the originals:
+
+- `door-panels.js`: negative panel depths draw inset doors.
+- `thumbnails.tar`: 48 material thumbnails that upstream's 1.0.6 names but does not ship, so the
+  picker shows broken icons. They are 256 px versions of Pascal's own textures.
+
+Both are specific to 1.0.6. After an upgrade the door patch fails and the pod does not start until it
+and its mounts are updated or removed; check then whether the thumbnails are still needed. Browsers
+cache the patched scripts for a year, so clear the site's cached files after changing that patch.
 
 ## First deployment
 
