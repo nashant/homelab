@@ -1,0 +1,32 @@
+# The service may read and replace the one Secret that holds the bundle, and nothing else. It
+# cannot create Secrets: Flux makes this one (client-certs.yaml).
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: portls
+  namespace: portls
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: portls
+  namespace: traefik-public
+rules:
+- apiGroups: [""]
+  resources: [secrets]
+  resourceNames: [client-certs]
+  verbs: [get, update]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: portls
+  namespace: traefik-public
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: portls
+subjects:
+- kind: ServiceAccount
+  name: portls
+  namespace: portls

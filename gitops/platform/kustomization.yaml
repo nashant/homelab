@@ -29,6 +29,7 @@ resources:
 - radar
 - egress-proxy
 - mcp
+- portls
 - seaweedfs
 - system-upgrade-controller
 - tempo

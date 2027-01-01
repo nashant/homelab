@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: portls
+  namespace: portls
+  labels:
+    app: portls
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: portls
+  template:
+    metadata:
+      labels:
+        app: portls
+    spec:
+      serviceAccountName: portls
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: portls
+        image: ghcr.io/nashant/portls:0.1.0@sha256:dde61ef340f4cfb8f0dc7d0376bfbca42556a4c116be0bfac74583d6756fdd4f
+        ports:
+        - name: http
+          containerPort: 8080
+        env:
+        - name: BUNDLE_NAMESPACE
+          value: traefik-public
+        - name: BUNDLE_SECRET
+          value: client-certs
+        # POSTs from any other origin are refused. Keep it equal to the host in ingress.yaml.
+        - name: ORIGIN
+          value: https://portls.nashes.uk
+        - name: CERT_DAYS
+          value: "730"
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: [ALL]
+        resources:
+          requests: {cpu: 10m, memory: 24Mi}
+          limits: {memory: 128Mi}
+        readinessProbe:
+          httpGet: {path: /healthz, port: http}
+          periodSeconds: 10
+        livenessProbe:
+          httpGet: {path: /healthz, port: http}
+          periodSeconds: 30
