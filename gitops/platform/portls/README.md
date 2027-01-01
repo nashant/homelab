@@ -41,19 +41,25 @@ and is not valid for client authentication. To check it:
 If the Secret is deleted, Flux makes it again with only the placeholder, and
 every device has to enrol again.
 
-## Turning mutual TLS on
+## How public-traefik uses the bundle
 
-PorTLS only maintains the bundle. public-traefik uses it once the `default`
+PorTLS only maintains the bundle. public-traefik uses it because the `default`
 TLSOption in `platform/traefik/public-default.tlsoption.yaml` names it:
 
     clientAuth:
       secretNames: [client-certs]
-      clientAuthType: VerifyClientCertIfGiven
+      clientAuthType: RequireAndVerifyClientCert
 
-Add that only after the Secret exists in the cluster. With
-`VerifyClientCertIfGiven` a device without a certificate still gets in, so it is
-safe to run while devices enrol. `RequireAndVerifyClientCert` shuts out every
-device without one.
+`RequireAndVerifyClientCert` shuts out every device without a certificate from
+the bundle. It covers every host on public-traefik, Home Assistant included.
+Plex is not covered: Traefik does not terminate TLS for it.
+
+A device enrols on the LAN, where private-traefik serves the same hosts without
+asking for a certificate.
+
+To let devices without a certificate in again, set `VerifyClientCertIfGiven`. A
+device that presents a certificate must still present one from the bundle. Keep
+`clientAuth` only while the Secret exists in the cluster.
 
 ## Revoking
 
