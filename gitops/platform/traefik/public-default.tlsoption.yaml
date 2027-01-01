@@ -36,3 +36,10 @@ spec:
   - X25519
   - CurveP256
   - CurveP384
+  # Mutual TLS, first stage: a certificate that a device presents must be in the bundle, and a
+  # device that presents none still gets in. PorTLS maintains the bundle (platform/portls/README.md).
+  # Traefik reads the Secret from this TLSOption's namespace. If the Secret is missing or holds no
+  # certificate, Traefik rejects this option and closes every host that uses it.
+  clientAuth:
+    secretNames: [client-certs]
+    clientAuthType: VerifyClientCertIfGiven
