@@ -1,0 +1,31 @@
+# The default deny is cluster-wide (platform/cilium/default-deny.ccnp.yaml), and DNS comes from it.
+# Only private-traefik may reach the service: the page trusts the X-Auth-Request-Email header, so
+# nothing may get to the port without passing oauth2-proxy (ingress.yaml).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: portls
+  namespace: portls
+spec:
+  podSelector:
+    matchLabels:
+      app: portls
+  policyTypes: [Ingress, Egress]
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: traefik
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/instance: private-traefik
+    ports:
+    - {protocol: TCP, port: 8080}
+  egress:
+  # API server, which pods reach on the node IPs
+  - to:
+    - ipBlock: {cidr: 172.16.0.10/32}
+    - ipBlock: {cidr: 172.16.0.12/32}
+    - ipBlock: {cidr: 172.16.0.13/32}
+    ports:
+    - {protocol: TCP, port: 6443}

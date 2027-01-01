@@ -1,0 +1,24 @@
+# The client certificates public-traefik trusts (README.md). Flux creates this once and the
+# portls service owns the content after that (ssa: IfNotPresent). The certificate below is the
+# placeholder: it expired in 1970, so it authenticates nobody, and it keeps the bundle non-empty.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: client-certs
+  namespace: traefik-public
+  annotations:
+    kustomize.toolkit.fluxcd.io/ssa: IfNotPresent
+type: Opaque
+stringData:
+  ca.crt: |
+    -----BEGIN CERTIFICATE-----
+    MIIBgDCCAQagAwIBAgIBATAKBggqhkjOPQQDAzAWMRQwEgYDVQQDDAtwbGFjZWhv
+    bGRlcjAeFw03MDAxMDEwMDAwMDBaFw03MDAxMDIwMDAwMDBaMBYxFDASBgNVBAMM
+    C3BsYWNlaG9sZGVyMHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEDKouOgJxCtVa/KZd
+    fcHll6Pmi8kManHxpQidQ04pNE/moQuEnLFZg//u+hSGp6mOc1SURrgbk3OMwItO
+    m17hkru1CRfgYy8GRa4x3+J5M3b85k6z8uEpW9pd8XNIFdPtoygwJjAMBgNVHRMB
+    Af8EAjAAMBYGA1UdJQEB/wQMMAoGCCsGAQUFBwMBMAoGCCqGSM49BAMDA2gAMGUC
+    MBm7fISiwkPtl9ktdy3c+i7RVF1y/0iU3IzpLbyT6SnQHndQCkqIzpTisvBBWPTI
+    LQIxAPdMY2f2g6V0nIXO8i2bjlsvM0eFzhxkrB3n5otneq+zK0hE0r5jP4ZnbIyW
+    mYhAwA==
+    -----END CERTIFICATE-----
