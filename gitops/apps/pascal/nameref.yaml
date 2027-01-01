@@ -1,5 +1,5 @@
 # Teach kustomize that the HelmRelease's configMap persistence names a ConfigMap, so the
-# generated pascal-door-panels-<hash> name is written into it.
+# generated pascal-patch-<hash> name is written into it.
 nameReference:
 - kind: ConfigMap
   version: v1
