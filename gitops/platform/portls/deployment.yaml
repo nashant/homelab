@@ -24,7 +24,7 @@ spec:
           type: RuntimeDefault
       containers:
       - name: portls
-        image: ghcr.io/nashant/portls:0.1.0@sha256:dde61ef340f4cfb8f0dc7d0376bfbca42556a4c116be0bfac74583d6756fdd4f
+        image: ghcr.io/nashant/portls:0.1.1@sha256:5fd6021fd121430bd22c5afea7f8e5e2baeafbdea8b558fc1471ddb1631ad736
         ports:
         - name: http
           containerPort: 8080
